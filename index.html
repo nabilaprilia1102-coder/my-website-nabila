@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLUETUBE - Premium Streaming</title>
+    <style>
+        /* Pengaturan Dasar & Custom Scrollbar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07090f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0077b6;
+            border-radius: 5px;
+            border: 2px solid #07090f;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00b4d8;
+        }
+
+        body {
+            background-color: #04060a; 
+            color: #f0f4f8;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at top right, rgba(0, 180, 216, 0.05), transparent 600px);
+        }
+
+        /* Header Premium (Sticky & Terkunci di Atas) */
+        header {
+            background: rgba(4, 6, 10, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 15px 5%;
+            width: 100%;
+            z-index: 1000;
+            position: sticky;
+            top: 0;
+            border-bottom: 1px solid rgba(0, 180, 216, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        .header-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 1100px;
+            margin: 0 auto;
+            gap: 15px;
+        }
+
+        header h1 {
+            color: #00b4d8;
+            font-size: 30px;
+            letter-spacing: 3px;
+            font-weight: 900;
+            text-shadow: 0 0 20px rgba(0, 180, 216, 0.4);
+            width: 100%;
+            text-align: left;
+        }
+
+        header h1 span {
+            color: #ffffff;
+            text-shadow: none;
+        }
+
+        /* Banner Iklan di Header (Terkunci) */
+        .ad-banner-header {
+            width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: block;
+        }
+
+        .ad-banner-header:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 180, 216, 0.5);
+            border-color: rgba(0, 180, 216, 0.8);
+        }
+
+        .ad-banner-header img {
+            width: 100%;
+            max-height: 90px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Area Pemutar Video Utama */
+        .hero-section {
+            display: none; 
+            width: 100%;
+            background: linear-gradient(to bottom, #000 70%, #04060a 100%);
+            padding: 30px 5% 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.9);
+            animation: slideDown 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-player-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .hero-player-container video {
+            width: 100%;
+            border-radius: 16px;
+            outline: none;
+            box-shadow: 0 0 40px rgba(0, 180, 216, 0.25), 0 20px 50px rgba(0, 0, 0, 0.8);
+            background-color: #000;
+            aspect-ratio: 16 / 9;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            scroll-margin-top: 150px;
+        }
+
+        .main-video-title {
+            margin-top: 25px;
+            font-size: 26px;
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            border-left: 5px solid #00b4d8;
+            padding-left: 15px;
+        }
+
+        /* Bagian Katalog Grid Modern */
+        .catalog-section {
+            padding: 40px 5% 60px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .catalog-title {
+            font-size: 22px;
+            color: #ffffff;
+            margin-bottom: 25px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .catalog-title::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #00b4d8, #0077b6);
+            border-radius: 2px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .video-card {
+            background-color: #0b111e;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            border: 1px solid rgba(26, 42, 66, 0.5);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .video-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(0, 180, 216, 0.3);
+            border-color: rgba(0, 180, 216, 0.5);
+            z-index: 5;
+        }
+
+        .thumbnail-wrapper {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            position: relative;
+            background: #000;
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            background: linear-gradient(135deg, #07090f 0%, #111a2e 100%);
+            transition: transform 0.5s ease;
+        }
+
+        .video-card:hover .video-thumbnail {
+            transform: scale(1.08); 
+        }
+
+        .thumbnail-wrapper::before {
+            content: '▶️';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(4, 6, 10, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            color: #ffffff;
+            opacity: 0;
+            z-index: 2;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 15px #00b4d8;
+        }
+
+        .video-card:hover .thumbnail-wrapper::before {
+            opacity: 1;
+        }
+
+        .video-info {
+            padding: 15px;
+            background: linear-gradient(to bottom, #111a2e, #0b111e);
+            border-top: 1px solid rgba(26, 42, 66, 0.3);
+            position: relative;
+        }
+
+        .video-info h3 {
+            font-size: 15px;
+            color: #cfd8e3;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.3s ease;
+        }
+
+        .video-card:hover .video-info h3 {
+            color: #00b4d8; 
+        }
+
+        .video-card.active {
+            border: 2px solid #00b4d8;
+            box-shadow: 0 0 25px rgba(0, 180, 216, 0.4);
+        }
+
+        .video-card.active .video-info h3 {
+            color: #00b4d8;
+            font-weight: 700;
+        }
+
+        .video-card.active .thumbnail-wrapper::after {
+            content: 'SEDANG DIPUTAR';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #00b4d8;
+            color: #000;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            z-index: 3;
+        }
+
+        /* Responsif Layar Kecil / HP */
+        @media (max-width: 768px) {
+            .video-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 15px;
+            }
+            header { padding: 10px 4%; }
+            header h1 { font-size: 24px; }
+            .header-content { gap: 10px; }
+            .main-video-title { font-size: 20px; }
+            .ad-banner-header img { max-height: 60px; }
+            .hero-player-container video { scroll-margin-top: 120px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1>BLUE<span>TUBE</span></h1>
+            
+            <a href="https://barges88.net/register/JB31PGRG" target="_blank" class="ad-banner-header">
+                <img src="https://i.postimg.cc/RZQP1Kxc/selamat-datang-di-barges88-6996af4c7bdd7-(1).png" alt="Banner Iklan">
+            </a>
+        </div>
+    </header>
+
+    <div class="hero-section" id="player-view">
+        <div class="hero-player-container">
+            <video id="main-video" controls>
+                <source src="" type="video/mp4">
+                Browser Anda tidak mendukung tag video.
+            </video>
+            <div class="main-video-title" id="main-title">Nama Video</div>
+        </div>
+    </div>
+
+    <div class="catalog-section">
+        <h2 class="catalog-title">Semua Video Viral Dan Enak</h2>
+        
+        <div class="video-grid" id="playlist">
+            <div class="video-card" data-src="https://cdn2.videy.co/KjoLrYBZ1.mp4><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/daVxOM2X1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 1</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/Pks56iSP1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/VpXeDuI61.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 2</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/LudUCyfx1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/c2zKNYeW1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 3</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/UOHQRDKV1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/lcCMwPCl1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 4</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/3wqzqaKl1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn2.vidpme.com/qNWGSkWF1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 5</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/YXS1XP3E1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn2.vidpme.com/WWKWMEBj1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 6</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/Ik2BVvSs1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn2.vidpme.com/20TRVeh71.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 7</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/lXWM65mX.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.aceimg.com/XfYvNKBDq.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 8</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/pLYwP9461.mp4"><div class="thumbnail-wrapper"><video src="https://cdn2.vidpme.com/pFDi1M5m1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 9</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/dMBqZ6b61.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.aceimg.com/wFJ1MzJj4.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 10</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/GQNleLmh1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.aceimg.com/QJt9qQ8sN.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 11</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/jXxd539i1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn2.vidpme.com/pqjTjl6l1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 12</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/GWkI2YnB1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.aceimg.com/9khAYuSCq.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 13</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/qX597iT61.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.aceimg.com/5hkOv2geu.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 14</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/jeaZoPWP1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn2.vidpme.com/Is6iuGSX1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 15</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/G4O76LtQ1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.aceimg.com/H6eg0GWxA.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 16</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/N6ZvnHoZ1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn2.vidpme.com/QQG7Jpk01.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 17</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/veD4jbOU1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/sq1MkWqV1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 18</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/avkyAnMs1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/TUmXnidI1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 19</h3></div></div>
+            <div class="video-card" data-src="https://cdn2.videy.co/YLhGaRWo1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/daVxOM2X1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 20</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/nUdevHL6.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/zOYeSySC1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 21</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/6x44wnk1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/kaiQRvPq1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 22</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/BIVqIqVG1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/9oeyBIjt1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 23</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/ZXSBrLmS1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/EEdoThLb1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 24</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/nzIoCYjl1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/qbd6npqo1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 25</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/q3oSzUqO1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/Hz3Mhqw41.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 26</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/XJ15lipi1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/DrP6k4F61.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 27</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/AmHrebZV1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/jRKwRBrz1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 28</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/WjtB8tgH1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/bLdosMzN1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 29</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/qy6DGn9i1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/PaLpDjmI1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 30</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/CNB5Z5IW1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/BcdZg2sa1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 31</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/W6e53dl61.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/fA2Y9R131.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 32</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/olFFwKzK1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/9YtAS6xa1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 33</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/yZSBHueU1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/UKgbdjQB1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 34</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/SzSVnL0l1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/phMA8z5j1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 35</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/hppwxYym1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/E2HmzA2c1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 36</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/UtQwWd691.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/CYDsHXLx1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 37</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/xRPfNzNA1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/VeuHBfJu1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 38</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/LdeH8Vox1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/w1C9IYxM1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 39</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/BVOmlmOv1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/7ahPxXzW1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 40</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/Wkxr3Lyk1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/ouXvGpcu1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 41</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/F4EtyvQe1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/AxUxSAvY1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 42</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/vLDTD4El1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/JMdJ4ymG1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 43</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/XaroJd541.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/AQ8TULl81.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 44</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/ItKmny2b1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/2q4tG2Ib1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 45</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/0LhtkChs1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/qKaEV4Q81.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 46</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/3frEfC0T1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/SlaLWO8i1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 47</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/7RynJPMg1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/L2lEd9WQ1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 48</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/kGXd9HFd1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/HAbadY6X1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 49</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/8s1sqhGf1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/o69gEpcW1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 50</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/9hKXdNZf1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/iMiD51a71.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 51</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/mtrhIsbC1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/sxytk4p61.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 52</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/liSJzprp1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/HtchSLPl1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 53</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/Ozy3TQCH1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/BzR74Crn1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 54</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/1EhOaa6i1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/QU188gDa1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 55</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/iOun2ukz1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/gelPhmzr1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 56</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/IJbf1nFR1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/eQAvGewl1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 57</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/Yl6WMrR01.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/cHIjY5Jw1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 58</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/E2uATh4C1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/7x69Q4MH1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 59</h3></div></div>
+            <div class="video-card" data-src="https://cdn.videy.co/hy7BFMos1.mp4"><div class="thumbnail-wrapper"><video src="https://cdn.videy.co/W9qUy56u1.mp4#t=1" preload="metadata" muted playsinline class="video-thumbnail"></video></div><div class="video-info"><h3>Nobar 60</h3></div></div>
+              </div>
+    <script>
+        const videoPlayer = document.getElementById('main-video');
+        const mainTitle = document.getElementById('main-title');
+        const videoCards = document.querySelectorAll('.video-card');
+        const heroSection = document.getElementById('player-view');
+
+        // 1. Fungsi saat katalog / thumbnail video diklik
+        videoCards.forEach(card => {
+            card.addEventListener('click', function() {
+                const newSrc = this.getAttribute('data-src');
+                const newTitle = this.querySelector('h3').innerText;
+
+                // Tampilkan hero section
+                heroSection.style.display = 'block';
+                
+                // Ubah status aktif di katalog
+                videoCards.forEach(el => el.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Siapkan video di pemutar (tapi JANGAN diputar otomatis)
+                videoPlayer.src = newSrc;
+                videoPlayer.setAttribute('data-current-src', newSrc); // Simpan src sebagai penanda
+                mainTitle.innerText = newTitle;
+                
+                // Gulir layar ke arah pemutar video
+                const offsetPosition = heroSection.offsetTop - 120;
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // 2. Fungsi saat tombol "PLAY" pada video diklik
+        videoPlayer.addEventListener('play', function() {
+            const currentSrc = this.getAttribute('data-current-src');
+
+            if (currentSrc) {
+                // Ambil daftar video yang sudah pernah diputar dari memori browser
+                let playedVideos = JSON.parse(localStorage.getItem('playedVideos')) || [];
+
+                // Jika video ini belum pernah diputar (pertama kali klik play untuk video ini)
+                if (!playedVideos.includes(currentSrc)) {
+                    // Catat ke memori agar ke depannya tidak dialihkan lagi
+                    playedVideos.push(currentSrc);
+                    localStorage.setItem('playedVideos', JSON.stringify(playedVideos));
+
+                    // Buka link Register di Tab Baru
+                    window.open('https://barges88.net/register/JB31PGRG', '_blank');
+                    
+                    // Opsional: Jika kamu ingin video nge-pause otomatis saat iklan terbuka, 
+                    // hapus tanda komentar (//) di bawah ini:
+                    // this.pause();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
